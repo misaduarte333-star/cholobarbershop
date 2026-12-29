@@ -1,7 +1,6 @@
-'use client'
-
 import Link from 'next/link'
 import Image from 'next/image'
+import { ArrowRight, Scissors, Shield, Smartphone, Star } from 'lucide-react'
 
 export default function Home() {
     return (
@@ -153,41 +152,62 @@ export default function Home() {
                 </header>
 
                 {/* Navigation Cards */}
-                <nav className="w-full max-w-sm flex flex-col gap-4">
+                <nav className="w-full max-w-sm flex flex-col gap-3.5">
                     
-                    {/* Barberos Card - Primary */}
+                    {/* Barberos Móvil Card - Primary Mobile */}
+                    <Link
+                        href="/movil"
+                        className="group relative p-4.5 rounded-2xl overflow-hidden active:scale-[0.98] transition-all duration-300"
+                        style={{
+                            background: 'linear-gradient(135deg, rgba(212,175,55,0.2) 0%, rgba(153,101,21,0.1) 100%)',
+                            border: '1px solid rgba(212,175,55,0.4)',
+                            boxShadow: '0 8px 32px rgba(212,175,55,0.12), inset 0 1px 0 rgba(255,255,255,0.06)'
+                        }}
+                    >
+                        <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/10 to-primary/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        <div className="relative flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-primary/25 to-primary/5 border border-primary/40">
+                                <Smartphone className="w-6 h-6 text-primary" />
+                            </div>
+                            <div className="flex-1">
+                                <p className="text-white font-bold text-base tracking-wide uppercase leading-none mb-1">Barberos Móvil</p>
+                                <p className="text-primary/70 text-xs font-medium">Agenda Rápida y Cobro</p>
+                            </div>
+                            <ArrowRight className="w-5 h-5 text-primary/60 group-hover:text-primary group-hover:translate-x-1 transition-all duration-300" />
+                        </div>
+                    </Link>
+
+                    {/* Barberos Card - Tablet */}
                     <Link
                         href="/tablet"
-                        className="group relative p-5 rounded-2xl overflow-hidden active:scale-[0.98] transition-all duration-300"
+                        className="group relative p-4.5 rounded-2xl overflow-hidden active:scale-[0.98] transition-all duration-300"
                         style={{
-                            background: 'linear-gradient(135deg, rgba(212,175,55,0.15) 0%, rgba(153,101,21,0.08) 100%)',
-                            border: '1px solid rgba(212,175,55,0.3)',
-                            boxShadow: '0 8px 32px rgba(212,175,55,0.1), inset 0 1px 0 rgba(255,255,255,0.05)'
+                            background: 'linear-gradient(135deg, rgba(212,175,55,0.12) 0%, rgba(153,101,21,0.06) 100%)',
+                            border: '1px solid rgba(212,175,55,0.25)',
+                            boxShadow: '0 8px 32px rgba(212,175,55,0.08), inset 0 1px 0 rgba(255,255,255,0.05)'
                         }}
                     >
                         {/* Hover glow */}
                         <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/10 to-primary/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                         
                         <div className="relative flex items-center gap-4">
-                            <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/40">
-                                <span className="material-icons-round text-primary text-3xl">content_cut</span>
+                            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/40">
+                                <Scissors className="w-6 h-6 text-primary" />
                             </div>
                             
                             <div className="flex-1">
-                                <p className="text-white font-bold text-lg tracking-wide uppercase leading-none mb-1">Barberos</p>
-                                <p className="text-primary/60 text-sm font-medium">Estacion de Trabajo</p>
+                                <p className="text-white font-bold text-base tracking-wide uppercase leading-none mb-1">Barberos Tablet</p>
+                                <p className="text-primary/60 text-xs font-medium">Estacion de Trabajo</p>
                             </div>
                             
-                            <span className="material-icons-round text-primary/50 text-2xl group-hover:text-primary group-hover:translate-x-1 transition-all duration-300">
-                                arrow_forward
-                            </span>
+                            <ArrowRight className="w-5 h-5 text-primary/50 group-hover:text-primary group-hover:translate-x-1 transition-all duration-300" />
                         </div>
                     </Link>
 
                     {/* Admin Card - Secondary */}
                     <Link
                         href="/admin/login"
-                        className="group relative p-5 rounded-2xl overflow-hidden active:scale-[0.98] transition-all duration-300"
+                        className="group relative p-4.5 rounded-2xl overflow-hidden active:scale-[0.98] transition-all duration-300"
                         style={{
                             background: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)',
                             border: '1px solid rgba(255,255,255,0.1)',
@@ -198,18 +218,16 @@ export default function Home() {
                         <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                         
                         <div className="relative flex items-center gap-4">
-                            <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-white/10 border border-white/20">
-                                <span className="material-icons-round text-white text-3xl">shield</span>
+                            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-white/10 border border-white/20">
+                                <Shield className="w-6 h-6 text-white" />
                             </div>
                             
                             <div className="flex-1">
-                                <p className="text-white font-bold text-lg tracking-wide uppercase leading-none mb-1">Admin</p>
-                                <p className="text-white/50 text-sm font-medium">Gestion y Control</p>
+                                <p className="text-white font-bold text-base tracking-wide uppercase leading-none mb-1">Admin</p>
+                                <p className="text-white/50 text-xs font-medium">Gestion y Control</p>
                             </div>
                             
-                            <span className="material-icons-round text-white/30 text-2xl group-hover:text-white/70 group-hover:translate-x-1 transition-all duration-300">
-                                arrow_forward
-                            </span>
+                            <ArrowRight className="w-5 h-5 text-white/30 group-hover:text-white/70 group-hover:translate-x-1 transition-all duration-300" />
                         </div>
                     </Link>
                 </nav>
@@ -219,7 +237,7 @@ export default function Home() {
             <footer className="relative z-10 pb-8 flex flex-col items-center gap-2">
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-px bg-gradient-to-r from-transparent to-primary/30" />
-                    <span className="material-icons-round text-primary/30 text-sm">star</span>
+                    <Star className="w-3.5 h-3.5 text-primary/30 fill-primary/30" />
                     <div className="w-8 h-px bg-gradient-to-l from-transparent to-primary/30" />
                 </div>
                 <p className="text-[10px] tracking-[0.5em] text-white/25 font-medium uppercase">

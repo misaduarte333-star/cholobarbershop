@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase'
-import bcrypt from 'bcryptjs'
 
 // Iconos SVG de barberia para el fondo
 const ScissorsIcon = ({ className }: { className?: string }) => (
@@ -39,8 +37,6 @@ export default function AdminLoginPage() {
     const [error, setError] = useState('')
     const [focusedField, setFocusedField] = useState<string | null>(null)
 
-    const supabase = createClient()
-
     useEffect(() => {
         const session = localStorage.getItem('admin_session')
         if (session) {
@@ -65,29 +61,26 @@ export default function AdminLoginPage() {
         setError('')
 
         try {
-            const { data: admins, error: dbError } = await supabase
-                .from('usuarios_admin')
-                .select('*')
-                .eq('email', email)
-                .limit(1)
+            const res = await fetch('/api/auth/login-admin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            })
 
-            if (dbError) throw dbError
+            const data = await res.json()
 
-            const admin = admins?.[0] as any
+            if (!res.ok) {
+                setError(data.error || 'Credenciales incorrectas')
+                return
+            }
 
-            const isPasswordValid = admin && admin.password_hash 
-                ? await bcrypt.compare(password, admin.password_hash) 
-                : false;
-
-            if (admin && isPasswordValid) {
-                localStorage.setItem('admin_session', JSON.stringify(admin))
-                router.push('/admin')
-            } else {
-                setError('Credenciales incorrectas')
+            if (data.success && data.user) {
+                localStorage.setItem('admin_session', JSON.stringify(data.user))
+                router.replace('/admin')
             }
         } catch (err) {
             console.error('Login error:', err)
-            setError('Error de conexion con el servidor')
+            setError('Error de conexión con el servidor')
         } finally {
             setLoading(false)
         }

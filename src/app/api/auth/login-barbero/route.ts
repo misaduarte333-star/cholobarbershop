@@ -60,11 +60,26 @@ export async function POST(request: Request) {
         // Remover de la data a devolver el password para no compartirlo
         const { password_hash, ...barberoData } = barbero
 
-        // Devolver la información para ser almacenada en la sesión del app
-        return NextResponse.json({
+        const response = NextResponse.json({
             success: true,
             user: barberoData
         })
+
+        // Establecer cookie de sesión de barbero segura (HTTP-Only)
+        response.cookies.set('barbero_session', JSON.stringify({
+            id: barbero.id,
+            nombre: barbero.nombre,
+            usuario_tablet: barbero.usuario_tablet,
+            sucursal_id: barbero.sucursal_id
+        }), {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+            maxAge: 60 * 60 * 24 * 7 // 7 días
+        })
+
+        return response
 
     } catch (err: any) {
         console.error('[POST /api/auth/login-barbero] Full Error:', {

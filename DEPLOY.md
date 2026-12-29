@@ -1,58 +1,63 @@
-# Guía de Despliegue en Easypanel (EC2)
+# Guía de Despliegue en Dokploy (vía GitHub)
 
-Esta guía explica cómo configurar el despliegue automático de la aplicación utilizando **GitHub Actions** y **Easypanel**.
-
-## 1. Configuración en GitHub (Secrets)
-
-Para que el despliegue automático funcione, ve a tu repositorio en GitHub:
-**Settings > Secrets and variables > Actions > New repository secret**
-
-Agrega los siguientes secretos:
-
-| Secreto | Descripción | Ejemplo |
-| :--- | :--- | :--- |
-| `EC2_HOST` | IP pública de tu instancia EC2 | `54.123.45.67` |
-| `EC2_USER` | Usuario para SSH | `ubuntu` |
-| `EC2_SSH_KEY` | Contenido de tu archivo `.pem` | `-----BEGIN RSA...` |
-| `NEXT_PUBLIC_SUPABASE_URL` | URL de tu proyecto Supabase | `https://xyz.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon Key de Supabase | `eyJhbGci...` |
-| `EASYPANEL_WEBHOOK` | (Opcional) URL del webhook de la app | `https://panel.tudominio.com/api/hooks/...` |
-
-> [!IMPORTANT]
-> Las variables `NEXT_PUBLIC_` deben estar en GitHub Secrets **antes** de hacer el build, ya que Next.js las inyecta en el código del navegador durante la compilación. Sin ellas, la app arrancará en "Modo Demo".
-
-> [!NOTE]
-> El workflow utiliza `GITHUB_TOKEN` para subir la imagen a **GitHub Container Registry (GHCR)** de forma gratuita.
-
-## 2. Configuración en Easypanel
-
-1. Entra a tu dashboard de Easypanel en la EC2.
-2. Crea un nuevo **Project** (si no tienes uno).
-3. Crea un nuevo **Service** de tipo **App**.
-4. En **Source**, selecciona **Docker Image**.
-5. Configura la imagen como: `ghcr.io/tu-usuario/tu-repositorio:latest`
-   - *Nota: Asegúrate de que el paquete en GitHub sea público o configura el Docker Registry Auth en Easypanel.*
-6. En **Environment**, agrega todas las variables necesarias (ver `.env.example`):
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `PORT=3000`
-   - `HOSTNAME=0.0.0.0`
-7. **Configurar el Webhook**:
-   - En Easypanel, ve a la pestaña **General** del servicio.
-   - Busca la sección **Deploy Webhook**.
-   - Copia la URL que aparece.
-   - Agrégala como un secreto llamado `EASYPANEL_WEBHOOK` en GitHub.
-
-## 3. Flujo de Trabajo
-
-1. Realizas cambios en tu código localmente.
-2. Haces `git commit` y `git push origin main`.
-3. GitHub Actions construirá la imagen y la subirá a GHCR.
-4. Si configuraste el Webhook, Easypanel descargará la nueva imagen y reiniciará el contenedor automáticamente.
+Esta guía explica cómo desplegar **CholoBarber** en **Dokploy** conectado directamente a tu repositorio de **GitHub**.
 
 ---
 
-## Verificación de Salud
+## Opción 1: Application con Dockerfile (Recomendada)
 
-La app incluye un endpoint de salud en `/api/health` que puedes usar en la configuración de **Health Check** de Easypanel para asegurar que el tráfico solo se envíe cuando la app esté lista.
+Dokploy construye la imagen directamente desde el [`Dockerfile`](Dockerfile) incluido (`output: 'standalone'`) y gestiona el proxy SSL (Traefik) automáticamente.
+
+### 1. Crear el servicio en Dokploy
+1. Entra a tu panel de **Dokploy** → selecciona o crea un **Project**.
+2. Crea un nuevo servicio de tipo **Application**.
+3. En **Provider / Source**, selecciona **GitHub**:
+   - Conecta tu repositorio y selecciona la rama (ej. `main`).
+   - En **Build Type**, selecciona **Dockerfile** (ruta: `Dockerfile`).
+   - Activa **Auto Deploy** si deseas que cada `git push` redespliegue automáticamente.
+
+### 2. Configurar Variables de Entorno y Build Args
+En la pestaña **Environment** de Dokploy:
+
+> [!IMPORTANT]
+> Las variables `NEXT_PUBLIC_*` se incrustan en el cliente durante `npm run build`. Asegúrate de habilitar **"Build-time / Build Args"** (o agregarlas también en **Build Arguments** si tu versión de Dokploy los separa) antes del primer deploy.
+
+| Variable | Requerida | Uso |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` | ✅ Sí (Build + Runtime) | URL de tu proyecto Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ Sí (Build + Runtime) | Anon/Publishable Key de Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ Sí (Runtime) | Service Role Key real de Supabase |
+| `N8N_WEBHOOK_URL` | Opcional (Runtime) | Webhook del agente IA para `/api/voice-agent` |
+| `OPENAI_API_KEY` | Opcional (Runtime) | Integración OpenAI / n8n |
+| `WHATSAPP_API_TOKEN` | Opcional (Runtime) | WhatsApp Business API |
+| `WHATSAPP_PHONE_NUMBER_ID` | Opcional (Runtime) | ID de teléfono WhatsApp |
+| `NEXT_PUBLIC_GA_ID` | Opcional (Build) | Google Analytics |
+
+### 3. Dominio, Puerto y SSL (HTTPS)
+1. Ve a la pestaña **Domains** en Dokploy.
+2. Agrega tu dominio (ej. `app.cholobarbershop.com`).
+3. **Container Port:** `3001`.
+4. **HTTPS / Certificate:** Activa **Let's Encrypt** (`HTTPS`).
+   - *Nota:* HTTPS es **obligatorio** en producción para que Chrome / PWA en la tablet habiliten el **micrófono Bluetooth y comandos de voz**.
+
+### 4. Healthcheck
+El [`Dockerfile`](Dockerfile) ya incluye `HEALTHCHECK` contra `http://127.0.0.1:3001/api/health`, y la ruta [`/api/health`](src/app/api/health/route.ts) responde `200 OK` con `{ "status": "ok" }`.
+
+---
+
+## Opción 2: Docker Compose en Dokploy
+
+Si prefieres usar el archivo [`docker-compose.yml`](docker-compose.yml):
+1. Crea un servicio tipo **Compose** en Dokploy conectado a GitHub (`Compose Path: ./docker-compose.yml`).
+2. Agrega las mismas variables de la tabla anterior en la pestaña **Environment** de Dokploy (ya no depende de `.env.local`).
+3. En **Domains**, apunta tu dominio con **HTTPS (Let's Encrypt)** al servicio `app` en el puerto `3001`.
+
+---
+
+## Conectar la Tablet Android al dominio en producción
+
+Una vez desplegado en Dokploy con HTTPS, puedes abrir el tablero kiosco en tu **Lenovo TB-8505F** por ADB sin cable USB permanente:
+
+```powershell
+.\scripts\adb-tablet.ps1 -Url "https://tu-dominio.com/tablet/tablero" -SkipReverse
+```

@@ -1,0 +1,23 @@
+{
+  "name": "Cholo Barber | Móvil",
+  "short_name": "Cholo Móvil",
+  "description": "Versión móvil simplificada para barberos de Cholo Barbershop",
+  "start_url": "/movil",
+  "scope": "/movil",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0A",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "/logo-cholo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/logo-cholo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -54,10 +54,15 @@ export async function GET(req: NextRequest) {
 // Body: { sucursal_id, barbero_id, servicio_id, cliente_nombre, cliente_telefono,
 //         timestamp_inicio, timestamp_fin, origen, notas? }
 export async function POST(req: NextRequest) {
-    // Usar Service Role Key para evadir el RLS en el servidor al insertar manualmente
+    // Usar la clave de servidor o anon key para el backend
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-    const supabase = createSupabaseClient<Database>(supabaseUrl, supabaseServiceKey, {
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+    
+    if (!supabaseUrl || !supabaseKey) {
+        return err('ConfigurationError', 'Supabase environment variables are missing', 500)
+    }
+
+    const supabase = createSupabaseClient<Database>(supabaseUrl, supabaseKey, {
         auth: { persistSession: false }
     })
 

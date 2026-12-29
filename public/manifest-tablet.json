@@ -1,0 +1,23 @@
+{
+  "name": "Cholo Barber | Tablet",
+  "short_name": "Cholo Tablet",
+  "description": "Estación de trabajo y tablero para barberos de Cholo Barbershop",
+  "start_url": "/tablet",
+  "scope": "/tablet",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0A0A0A",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "/logo-cholo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/logo-cholo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

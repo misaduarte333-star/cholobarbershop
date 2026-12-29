@@ -233,7 +233,7 @@ export async function validarDisponibilidad(
 }
 
 // ============================================================================
-// Find next available slots
+// Find next available slots (Optimized Batch Evaluation)
 // ============================================================================
 export async function buscarAlternativas(
     sucursalId: string,
@@ -242,31 +242,76 @@ export async function buscarAlternativas(
     duracionMinutos: number,
     cantidad: number = 3
 ): Promise<string[]> {
+    const supabase = createClient()
     const alternativas: string[] = []
-    const horaActual = new Date(fechaBase)
 
-    // Round to next 15-minute slot
+    const getHermosilloDayRange = (d: Date) => {
+        const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Hermosillo' }).format(d)
+        return {
+            start: `${fmt}T00:00:00-07:00`,
+            end: `${fmt}T23:59:59-07:00`
+        }
+    }
+    const range = getHermosilloDayRange(fechaBase)
+
+    // Batch fetch in a single parallel step
+    const [sucursalRes, barberoRes, citasRes, bloqueosRes] = await Promise.all([
+        (supabase.from('sucursales') as any).select('horario_apertura, activa').eq('id', sucursalId).single(),
+        (supabase.from('barberos') as any).select('horario_laboral, bloqueo_almuerzo, activo, nombre').eq('id', barberoId).single(),
+        (supabase.from('citas') as any)
+            .select('id, timestamp_inicio, timestamp_fin')
+            .eq('barbero_id', barberoId)
+            .neq('estado', 'cancelada')
+            .neq('estado', 'no_show')
+            .gte('timestamp_inicio', range.start)
+            .lte('timestamp_fin', range.end),
+        (supabase.from('bloqueos') as any)
+            .select('fecha_inicio, fecha_fin')
+            .eq('sucursal_id', sucursalId)
+            .or(`barbero_id.eq.${barberoId},barbero_id.is.null`)
+            .lte('fecha_inicio', range.end)
+            .gte('fecha_fin', range.start)
+    ])
+
+    if (!sucursalRes.data || !sucursalRes.data.activa || !barberoRes.data || !barberoRes.data.activo) {
+        return []
+    }
+
+    const citas = citasRes.data || []
+    const bloqueos = bloqueosRes.data || []
+
+    const horaActual = new Date(fechaBase)
     const minutos = horaActual.getMinutes()
     const siguienteSlot = Math.ceil(minutos / 15) * 15
     horaActual.setMinutes(siguienteSlot, 0, 0)
 
     let intentos = 0
-    const maxIntentos = 48 // Check up to 12 hours (48 x 15min slots)
+    const maxIntentos = 48
 
     while (alternativas.length < cantidad && intentos < maxIntentos) {
         horaActual.setMinutes(horaActual.getMinutes() + 15)
         intentos++
 
-        const resultado = await validarDisponibilidad(
-            sucursalId,
-            barberoId,
-            horaActual,
-            duracionMinutos
-        )
+        const slotInicio = new Date(horaActual)
+        const slotFin = new Date(slotInicio.getTime() + duracionMinutos * 60000)
 
-        if (resultado.valido) {
-            alternativas.push(horaActual.toISOString())
-        }
+        // Check existing appointments in memory
+        const hasCitaOverlap = citas.some((cita: any) => {
+            const cIni = new Date(cita.timestamp_inicio)
+            const cFin = new Date(cita.timestamp_fin)
+            return hayOverlap(slotInicio, slotFin, cIni, cFin)
+        })
+        if (hasCitaOverlap) continue
+
+        // Check active blocks in memory
+        const hasBloqueoOverlap = bloqueos.some((b: any) => {
+            const bIni = new Date(b.fecha_inicio)
+            const bFin = new Date(b.fecha_fin)
+            return hayOverlap(slotInicio, slotFin, bIni, bFin)
+        })
+        if (hasBloqueoOverlap) continue
+
+        alternativas.push(slotInicio.toISOString())
     }
 
     return alternativas

@@ -33,7 +33,8 @@ import {
     Minimize,
     Wallet,
     TrendingDown,
-    MoreVertical
+    MoreVertical,
+    Mic
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 import { CitaCard } from '@/components/CitaCard'
@@ -63,6 +64,10 @@ const TabletNuevaCitaModal = dynamic(() => import('@/components/TabletNuevaCitaM
 })
 
 const CheckOutModal = dynamic(() => import('@/components/CheckOutModal').then(mod => mod.CheckOutModal), {
+    ssr: false
+})
+
+const VoiceChannelModal = dynamic(() => import('@/components/voice/VoiceChannelModal').then(mod => mod.VoiceChannelModal), {
     ssr: false
 })
 
@@ -594,6 +599,7 @@ export default function TabletDashboard() {
 
     const [showMobileAppointments, setShowMobileAppointments] = useState(false)
     const [isNewCitaModalOpen, setIsNewCitaModalOpen] = useState(false)
+    const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false)
 
     // If we have NO barbero and we are checking auth, we will redirect soon.
     // Don't show the heavy skeleton to avoid "flash" if not logged in.
@@ -767,6 +773,24 @@ export default function TabletDashboard() {
 
                             {/* Main Actions (Always Visible) */}
                             <ThemeToggle />
+                            <Link
+                                href="/tablet/tablero"
+                                title="Modo Tablero Kiosco"
+                                className={cn(
+                                    buttonVariants({ variant: "outline", size: "icon" }),
+                                    "w-9 h-9 md:w-10 md:h-10 bg-primary/10 text-primary border-primary/30 hover:bg-primary/20 shadow-none p-0 flex items-center justify-center shrink-0"
+                                )}
+                            >
+                                <LayoutDashboard className="w-4 h-4 md:w-5 md:h-5" />
+                            </Link>
+                            <Button
+                                size="icon"
+                                onClick={() => setIsVoiceModalOpen(true)}
+                                className="w-9 h-9 md:w-10 md:h-10 bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 shadow-none shrink-0"
+                                title="Canal de Voz"
+                            >
+                                <Mic className="w-4 h-4 md:w-5 md:h-5" />
+                            </Button>
                             <Button
                                 size="icon"
                                 onClick={() => setIsNewCitaModalOpen(true)}
@@ -1159,6 +1183,21 @@ export default function TabletDashboard() {
                 bloqueosDelDia={bloqueosAgenda}
                 almuerzoBarberoProps={almuerzoBarbero}
                 serviciosProp={allServicios}
+            />
+
+            <VoiceChannelModal
+                isOpen={isVoiceModalOpen}
+                onClose={() => setIsVoiceModalOpen(false)}
+                context={{
+                    barbero,
+                    citas,
+                    servicios: allServicios,
+                    fechaActual: fechaAgenda,
+                    onRefresh: () => cargarAgenda(),
+                    onOpenCheckout: (c) => setCheckoutCita(c),
+                    onOpenNewCita: () => setIsNewCitaModalOpen(true),
+                    onSwitchSection: (sec) => setSeccion(sec === 'agenda' ? 'agenda' : 'finanzas'),
+                }}
             />
 
             <Dialog open={showSettings} onOpenChange={setShowSettings}>

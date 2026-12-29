@@ -60,9 +60,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             "bg-background text-foreground min-h-screen flex flex-col lg:flex-row font-display relative selection:bg-primary selection:text-black antialiased transition-colors duration-300",
             isLowPerformance && "efficiency-mode"
         )}>
-            {/* Material Symbols Outlined stylesheet */}
-            <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-
             {/* Mobile Header (Elite Style) */}
             <header className="lg:hidden h-14 px-4 border-b border-border flex items-center justify-between sticky top-0 bg-background/90 backdrop-blur-xl z-30">
                 <div className="flex items-center gap-2.5">

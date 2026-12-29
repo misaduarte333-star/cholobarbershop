@@ -3,7 +3,6 @@ import { Inter, Montserrat, Geist } from 'next/font/google'
 import './globals.css'
 import { AuthProvider } from '@/context/AuthContext'
 import { cn } from "@/lib/utils";
-import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from "@/components/ThemeProvider"
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
@@ -41,24 +40,19 @@ export default function RootLayout({
             <head>
                 <link rel="icon" href="/logo-cholo.jpg" type="image/jpeg" />
                 <link rel="apple-touch-icon" href="/logo-cholo.jpg" />
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-                <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round&display=swap" rel="stylesheet" />
             </head>
             <body className="min-h-screen font-display antialiased transition-colors duration-300">
-                <MotionConfig reducedMotion="user">
-                    <ThemeProvider
-                        attribute="class"
-                        defaultTheme="dark"
-                        enableSystem
-                        disableTransitionOnChange
-                    >
-                        <AuthProvider>
-                            {children}
-                            <Toaster position="top-right" richColors closeButton />
-                        </AuthProvider>
-                    </ThemeProvider>
-                </MotionConfig>
+                <ThemeProvider
+                    attribute="class"
+                    defaultTheme="dark"
+                    enableSystem
+                    disableTransitionOnChange
+                >
+                    <AuthProvider>
+                        {children}
+                        <Toaster position="top-right" richColors closeButton />
+                    </AuthProvider>
+                </ThemeProvider>
             </body>
         </html>
     )
